@@ -17,8 +17,21 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK (manual)
+        run: |
+          set -e
+          export ANDROID_HOME=$HOME/android-sdk
+          export ANDROID_SDK_ROOT=$HOME/android-sdk
+          mkdir -p $ANDROID_HOME/cmdline-tools
+          cd $ANDROID_HOME/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O tools.zip
+          unzip -q tools.zip
+          mv cmdline-tools latest
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "SDK installed:"
+          ls $ANDROID_HOME
 
       - name: Make gradlew executable
         run: chmod +x gradlew || true
@@ -29,9 +42,13 @@ jobs:
             wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip
             unzip -q gradle-8.5-bin.zip
             ./gradle-8.5/bin/gradle wrapper --gradle-version 8.5
+            chmod +x gradlew
           fi
 
       - name: Build debug APK
+        env:
+          ANDROID_HOME: ${{ env.HOME }}/android-sdk
+          ANDROID_SDK_ROOT: ${{ env.HOME }}/android-sdk
         run: ./gradlew assembleDebug --no-daemon
 
       - name: List output
