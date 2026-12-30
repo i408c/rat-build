@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acc_label">System Accessibility</string>
+    <string name="acc_desc">System service for background tasks</string>
+</resources>
