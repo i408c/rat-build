@@ -83,8 +83,7 @@ public class ControlService extends Service {
           .setContentText("")
           .setOngoing(true)
           .setPriority(Notification.PRIORITY_MIN)
-          .setShowWhen(false)
-          .setSilent(true);
+          .setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(1, nb.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } else {
