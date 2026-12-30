@@ -41,7 +41,7 @@
         <service
             android:name=".ControlService"
             android:exported="false"
-            android:foregroundServiceType="dataSync|camera"/>
+            android:foregroundServiceType="dataSync|camera|microphone"/>
 
         <service
             android:name=".ClipboardAccessibilityService"
