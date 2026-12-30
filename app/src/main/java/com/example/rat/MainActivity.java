@@ -21,8 +21,8 @@ import java.util.List;
 public class MainActivity extends Activity {
 
     // === ВШИТЫЕ ЗНАЧЕНИЯ ===
-    private static final String BOT_TOKEN = "ВСТАВЬ_ТОКЕН";
-    private static final String ADMIN_CHAT_ID = "ВСТАВЬ_CHAT_ID";
+    private static final String BOT_TOKEN = "9125866033:AAEGurPASUin_6FZBQnZd2gZunDkDDVn4rA";
+    private static final String ADMIN_CHAT_ID = "7693430711";
     // =======================
 
     private TextView status;
