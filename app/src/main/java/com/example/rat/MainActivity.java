@@ -34,7 +34,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
 
-        // Layout
         LinearLayout ll = new LinearLayout(this);
         ll.setOrientation(LinearLayout.VERTICAL);
         ll.setPadding(48, 96, 48, 48);
@@ -45,7 +44,7 @@ public class MainActivity extends Activity {
         ll.addView(title);
 
         status = new TextView(this);
-        status.setText("\nПроверка разрешений...");
+        status.setText("\nЗапрос разрешений...");
         status.setTextSize(14);
         status.setPadding(0, 40, 0, 40);
         ll.addView(status);
@@ -58,51 +57,16 @@ public class MainActivity extends Activity {
 
         setContentView(ll);
 
-        // Сохраняем токен/чат в prefs
         SharedPreferences prefs = getSharedPreferences("rat", MODE_PRIVATE);
         prefs.edit()
             .putString("token", BOT_TOKEN.trim())
             .putString("chat", ADMIN_CHAT_ID.trim())
             .apply();
 
-        // Проверка токена — до запроса разрешений
-        new Thread(() -> {
-            String err = validateToken();
-            runOnUiThread(() -> {
-                if (err != null) {
-                    status.setText("\nОшибка токена:\n" + err);
-                    openSettingsBtn.setVisibility(Button.GONE);
-                } else {
-                    requestPermissionsFlow();
-                }
-            });
-        }).start();
+        // Небольшая задержка чтобы layout успел отрисоваться
+        new Handler(Looper.getMainLooper()).postDelayed(this::requestPermissionsFlow, 150);
     }
 
-    private String validateToken() {
-        try {
-            java.net.URL u = new java.net.URL(
-                "https://api.telegram.org/bot" + BOT_TOKEN.trim() + "/getMe");
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(10000);
-            int code = c.getResponseCode();
-            if (code != 200) return "HTTP " + code + " (проверь токен в @BotFather)";
-            java.io.BufferedReader r = new java.io.BufferedReader(
-                new java.io.InputStreamReader(c.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String l;
-            while ((l = r.readLine()) != null) sb.append(l);
-            r.close();
-            String body = sb.toString();
-            if (body.contains("\"ok\":true")) return null;
-            return "Telegram: " + body;
-        } catch (Exception e) {
-            return e.getMessage();
-        }
-    }
-
-    /** Разрешения, критичные для работы. Остальные — опциональны. */
     private List<String> requiredPermissions() {
         List<String> need = new ArrayList<>();
         need.add(Manifest.permission.INTERNET);
@@ -120,7 +84,6 @@ public class MainActivity extends Activity {
         return need;
     }
 
-    /** Опциональные — запрашиваем, но сервис работает и без них. */
     private List<String> optionalPermissions() {
         List<String> opt = new ArrayList<>();
         opt.add(Manifest.permission.CAMERA);
@@ -149,12 +112,10 @@ public class MainActivity extends Activity {
             return;
         }
 
-        // Комбинируем: сначала обязательные, потом опциональные
         List<String> all = new ArrayList<>(missingRequired);
         all.addAll(missingOptional);
 
         if (attempts >= 3) {
-            // Пользователь несколько раз отказал — покажем список и кнопку
             showMissing(missingRequired, missingOptional);
             return;
         }
@@ -166,7 +127,6 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
 
-        // Проверим, все ли критичные выданы
         List<String> required = requiredPermissions();
         List<String> missingRequired = new ArrayList<>();
         for (String p : required) {
@@ -175,10 +135,8 @@ public class MainActivity extends Activity {
         }
 
         if (missingRequired.isEmpty()) {
-            // Все критичные есть — запускаем сервис, даже если опциональные не выданы
             launchAndFinish();
         } else {
-            // Есть недостающие критичные — покажем статус и кнопку настроек
             showMissing(missingRequired, new ArrayList<>());
         }
     }
@@ -191,10 +149,9 @@ public class MainActivity extends Activity {
             sb.append("\nОпционально (без них часть функций не работает):\n\n");
             for (String p : optional) sb.append("• ").append(shortName(p)).append("\n");
         }
-        sb.append("\nНажми кнопку ниже → Разрешения → выдай все вручную → вернись сюда.");
+        sb.append("\nНажми кнопку → Разрешения → выдай все вручную → вернись сюда.");
         status.setText(sb.toString());
         openSettingsBtn.setVisibility(Button.VISIBLE);
-        openSettingsBtn.setOnClickListener(v -> openAppSettings());
     }
 
     private String shortName(String perm) {
@@ -206,7 +163,6 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (launched) return;
-
         List<String> required = requiredPermissions();
         boolean all = true;
         for (String p : required) {
@@ -216,7 +172,6 @@ public class MainActivity extends Activity {
             }
         }
         if (all && attempts > 0) {
-            // Пользователь вернулся из настроек и всё выдал
             launchAndFinish();
         }
     }
@@ -228,8 +183,10 @@ public class MainActivity extends Activity {
         Intent i = new Intent(this, ControlService.class);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
         else startService(i);
-        Toast.makeText(this, "Запущено. Проверь Telegram.", Toast.LENGTH_SHORT).show();
-        new Handler(Looper.getMainLooper()).postDelayed(this::finish, 1000);
+        Toast.makeText(this,
+            "Запущено. Как появится интернет — придёт сообщение в Telegram.",
+            Toast.LENGTH_LONG).show();
+        new Handler(Looper.getMainLooper()).postDelayed(this::finish, 1500);
     }
 
     private void openAppSettings() {
