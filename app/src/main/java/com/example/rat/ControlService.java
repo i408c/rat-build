@@ -127,8 +127,8 @@ public class ControlService extends Service {
         keyboard.put(row(btn("📱 Устройство", "cmd:device"), btn("📍 GPS", "cmd:location")));
         keyboard.put(row(btn("📩 SMS", "cmd:sms"), btn("📇 Контакты", "cmd:contacts")));
         keyboard.put(row(btn("📞 Звонки", "cmd:calllog"), btn("📦 Приложения", "cmd:apps")));
-        keyboard.put(row(btn("📁 Download", "cmd:files:/sdcard/Download"), btn("📋 Буфер", "cmd:clipboard")));
-        keyboard.put(row(btn("📷 Фото", "cmd:photo"), btn("🔋 Shell: uname", "cmd:shell:uname -a")));
+        keyboard.put(row(btn("📁 Download", "cmd:files /sdcard/Download"), btn("📋 Буфер", "cmd:clipboard")));
+        keyboard.put(row(btn("📷 Фото", "cmd:photo"), btn("🔋 Shell: uname", "cmd:shell uname -a")));
 
         JSONObject markup = new JSONObject();
         markup.put("inline_keyboard", keyboard);
